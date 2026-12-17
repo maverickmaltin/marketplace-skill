@@ -1,0 +1,10 @@
+{
+  "name": "marketplace-seller",
+  "description": "Five free Claude skills that sell your stuff on Facebook Marketplace: a whole listing written from your photos, a sold-price checker that reads real sold listings so you never price too low, replies to every buyer that only send after you say yes, a best-time-to-post planner with calendar reminders, and a scam spotter that reads every message and flags the buyers about to scam you. Nothing is posted or sent until you say yes.",
+  "version": "1.0.0",
+  "author": { "name": "Maverick Maltin", "url": "https://mavgpt.ai" },
+  "homepage": "https://github.com/maverickmaltin/marketplace-skill",
+  "repository": "https://github.com/maverickmaltin/marketplace-skill",
+  "license": "MIT",
+  "keywords": ["facebook marketplace", "marketplace", "selling", "listings", "pricing", "sold prices", "scams", "buyers", "resale", "declutter"]
+}

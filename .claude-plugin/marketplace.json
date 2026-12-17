@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "marketplace-skill",
+  "description": "The Marketplace skill: five free Claude skills that sell your stuff on Facebook Marketplace",
+  "owner": { "name": "Maverick Maltin", "url": "https://mavgpt.ai" },
+  "plugins": [
+    {
+      "name": "marketplace-seller",
+      "description": "Five Claude skills for selling on Facebook Marketplace: listings from your photos, prices from real sold listings, buyer replies that only send after your yes, the best time to post, and a scam spotter.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/maverickmaltin/marketplace-skill"
+    }
+  ]
+}
