@@ -8,8 +8,8 @@
 Facebook doesn't publish when Marketplace buyers browse, so this starts from when people
 have free time to browse and come get things (evenings, weekend mornings, a day before the
 weekend for big items), skips holidays, and checks the item's season. Once your own buyers'
-message times are logged (~/.claude/marketplace/buyer-times.csv, written by the scam
-spotter), it plans from those instead.
+message times are logged (~/.claude/marketplace/buyer-times.csv, written by the
+negotiator), it plans from those instead.
 
 --ics writes calendar reminders you can double-click to add. Plain Python 3.9+.
 """
@@ -21,7 +21,7 @@ import re
 import sys
 import uuid
 from collections import Counter
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 try:
     from zoneinfo import ZoneInfo
@@ -97,26 +97,109 @@ def has(text, words):
     return any(re.search(r"\b" + re.escape(w) + r"s?\b", text) for w in words)
 
 
+DAY_WORDS = {"mon": 0, "monday": 0, "mondays": 0, "tue": 1, "tues": 1, "tuesday": 1, "tuesdays": 1,
+             "wed": 2, "weds": 2, "wednesday": 2, "wednesdays": 2, "thu": 3, "thur": 3, "thurs": 3,
+             "thursday": 3, "thursdays": 3, "fri": 4, "friday": 4, "fridays": 4, "sat": 5, "saturday": 5,
+             "saturdays": 5, "sun": 6, "sunday": 6, "sundays": 6}
+RANGE_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?\s*(?:-|–|—|to|until|till)\s*"
+                      r"(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?", re.I)
+AFTER_RE = re.compile(r"after\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?", re.I)
+PART_OF_DAY = {"anytime": (540, 1260), "any time": (540, 1260), "all day": (540, 1260), "mornings": (540, 720), "morning": (540, 720), "afternoons": (720, 1020),
+               "afternoon": (720, 1020), "evenings": (1080, 1260), "evening": (1080, 1260),
+               "nights": (1080, 1260), "night": (1080, 1260), "lunch": (720, 780)}
+
+
+def days_in(text):
+    text = text.lower()
+    out = []
+    if re.search(r"\bweekdays?\b|\bweek ?nights?\b", text):
+        out += [0, 1, 2, 3, 4]
+    if re.search(r"\bweekends?\b", text):
+        out += [5, 6]
+    if re.search(r"\b(every ?day|daily|any ?day|all week)\b", text):
+        out += list(range(7))
+    for a, b in re.findall(r"\b([a-z]{3,9})\s*(?:-|–|to|through|thru)\s*([a-z]{3,9})\b", text):
+        if a in DAY_WORDS and b in DAY_WORDS:
+            i, j = DAY_WORDS[a], DAY_WORDS[b]
+            out += list(range(i, j + 1)) if i <= j else list(range(i, 7)) + list(range(0, j + 1))
+    for word in re.findall(r"[a-z]+", text):
+        if word in DAY_WORDS:
+            out.append(DAY_WORDS[word])
+    seen = []
+    for d in out:
+        if d not in seen:
+            seen.append(d)
+    return seen
+
+
+def to_min(h, mi, ap):
+    h, mi = int(h), int(mi or 0)
+    if ap:
+        ap = ap.lower()[0]
+        if ap == "p" and h < 12:
+            h += 12
+        if ap == "a" and h == 12:
+            h = 0
+    return h * 60 + mi
+
+
+def range_minutes(m):
+    h1, m1, ap1, h2, m2, ap2 = m.groups()
+    if ap2 and not ap1:
+        a_try = to_min(h1, m1, ap2)
+        b = to_min(h2, m2, ap2)
+        a = a_try if a_try < b else to_min(h1, m1, None)
+    else:
+        a, b = to_min(h1, m1, ap1), to_min(h2, m2, ap2)
+    if not ap1 and not ap2 and int(h1) <= 12 and int(h2) <= 12:
+        if b <= a:
+            b += 720
+        elif int(h1) <= 7:
+            a, b = a + 720, b + 720
+    if b <= a:
+        b = min(a + 180, 1440)
+    return a, min(b, 1440)
+
+
 def parse_free(spec):
-    """'weekdays 18-21, sat 9-13' -> {weekday: [(start_hour, end_hour)]}"""
+    """'weekdays 18-21, sat 9-13' or 'weekday evenings, Sat 9am-1pm' -> {weekday: [(start_hour, end_hour)]}"""
     out = {}
     if not spec:
         return out
-    for part in spec.split(","):
-        m = re.match(r"\s*([a-z ]+?)\s+(\d{1,2})(?::\d\d)?\s*-\s*(\d{1,2})", part.strip().lower())
-        if not m:
+    carry = []
+    for part in re.split(r"[;,\n]|\band\b|\bor\b|\bplus\b", spec):
+        part = part.strip().lower()
+        if not part:
             continue
-        who, a, b = m.group(1), int(m.group(2)), int(m.group(3))
-        days = (range(0, 5) if "weekday" in who else range(5, 7) if "weekend" in who else
-                range(7) if who in ("every day", "daily", "any day") else
-                [i for i, d in enumerate(DAYS) if d.lower() in who])
-        for d in days:
-            out.setdefault(d, []).append((a, b))
+        m = RANGE_RE.search(part)
+        after = AFTER_RE.search(part)
+        window = None
+        if m:
+            window, cut = range_minutes(m), m.start()
+        elif after:
+            start = to_min(after.group(1), after.group(2), after.group(3) or ("p" if int(after.group(1)) <= 9 else None))
+            window, cut = (start, min(start + 180, 1440)), after.start()
+        else:
+            cut = len(part)
+            for word, rng in PART_OF_DAY.items():
+                if re.search(r"\b" + word + r"\b", part):
+                    window = rng
+                    break
+        days = days_in(part[:cut] if (m or after) else part)
+        if window is None:
+            carry += days
+            continue
+        days, carry = carry + days, []
+        for d in days or list(range(7)):
+            hours = (window[0] // 60, min(24, -(-window[1] // 60)))
+            if hours not in out.setdefault(d, []):
+                out[d].append(hours)
     return out
 
 
 def own_pattern(path):
-    path = os.path.expanduser(path or "~/.claude/marketplace/buyer-times.csv")
+    home = os.environ.get("MARKETPLACE_HOME") or "~/.claude/marketplace"
+    path = os.path.expanduser(path or os.path.join(home, "buyer-times.csv"))
     if not os.path.exists(path):
         return None
     with open(path, newline="", encoding="utf-8") as f:
@@ -195,9 +278,9 @@ def fmt(dt):
 
 
 def ics_event(start, title, note, tz, minutes=30):
-    utc = start.astimezone(ZoneInfo("UTC")) if ZoneInfo and start.tzinfo else start
+    utc = start.astimezone(timezone.utc) if start.tzinfo else start
     end = utc + timedelta(minutes=minutes)
-    stamp = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     esc = lambda s: s.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
     return "\r\n".join([
         "BEGIN:VEVENT", f"UID:{uuid.uuid4()}@marketplace-skill", f"DTSTAMP:{stamp}",
