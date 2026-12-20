@@ -145,7 +145,7 @@ See it work first: [a sample negotiator run](examples/negotiator-sample.md) on m
 
 | Command | What it does |
 | --- | --- |
-| `/mp-list` | **Listing writer.** The whole listing from your photos: the title buyers search for, category, condition, an honest description and the photo order. "Sell this" runs the price, photos and timing too. |
+| `/mp-list` | **Listing writer.** The whole listing from your photos: the title buyers search for, category, condition, an honest description and the photo order. "Sell this" runs the price and timing too, and offers a studio photo. |
 | `/mp-price` | **Price checker.** What that exact thing sold for recently (eBay sold listings, plus Mercari) and what it's listed for near you on Marketplace, read in your Chrome. Gives a list price and a private lowest price. |
 | `/mp-photos` | **Photo studio.** Professional product photos from your own photos with Higgsfield: clean background, better light, square crop. The item stays exactly as it is, scratches and all, and your real photos stay in the listing. |
 | `/mp-available` | **"Is this still available?"** Answers every one with your price, your pickup times and where. |
