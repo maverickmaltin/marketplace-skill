@@ -14,14 +14,14 @@ skills, each doing a different job:
   how much.
 - **The negotiator:** sets up **Claude Duet** to go through your Marketplace messages and negotiate
   with every buyer for you. It counters lowball offers, holds out for your price and sets up the
-  pickup with whoever offers the most. It never goes below the lowest price you set, and you see
-  every reply before it's sent.
+  pickup with whoever offers the most. You set the lowest price it can take, and it's told to show
+  you every reply before it's sent.
 
 Plus a pickup scheduler, the best time to post, a relister, a cross-poster for eBay, OfferUp and
 Craigslist, a bundle builder, a flip finder and a sales tracker.
 
-Free, MIT. No signup, no API key. **It never posts a listing for you, and no buyer gets a reply
-until you say yes.** The photo studio uses your own Higgsfield credits and asks
+Free, MIT. No signup, no API key. **It never posts a listing for you, and it's set up to wait
+for your yes before any buyer gets a reply.** The photo studio uses your own Higgsfield credits and asks
 before spending any.
 
 ## Install in 30 seconds
@@ -38,7 +38,7 @@ install this skill
 3. **Answer its questions.** It asks one at a time: what you're selling, the lowest you'd take, where
    buyers pick up, when you're free and how you get paid.
 4. **Paste one message into Claude Duet.** It opens Duet for you and hands you the message, already
-   filled in with your answers. Paste it, press Enter, and Duet starts on your buyers.
+   filled in with your answers. Paste it and press Enter, and that's the setup done.
 
 Then start a new Code chat, drag in a few photos of something else you want to sell, and type
 `sell this`.
@@ -108,11 +108,11 @@ through it, and here's the whole thing:
 3. **Paste your message.** Say `make my Duet message` in the Code tab any time. You get one message
    with your prices, your pickup spot, your free times and every negotiating rule in it. Duet
    doesn't need the skill installed: everything it needs is in the message.
-4. **Approve the replies.** Duet shows you a numbered list of who wrote, what they said and what it
-   wants to say back. Say "send them all", "send 1 and 3", or tell it what to change.
+4. **Approve the replies.** The message tells Duet to show you a numbered list first: who wrote, what
+   they said and what it wants to say back. Say "send them all", "send 1 and 3", or tell it what to change.
 
-Keep your computer awake and Chrome open while it works. If Duet says it can't open Facebook, paste
-your buyers' messages into Duet instead, or say "do it here" in the Code tab.
+Keep your computer awake and Chrome open while it works. Facebook might not let Duet in. If that
+happens, paste your buyers' messages into Duet instead, or say "do it here" in the Code tab.
 
 New item or new price? Say `make my Duet message` again and paste the new one into the same Duet chat.
 
@@ -181,7 +181,7 @@ See it work first: [a sample negotiator run](examples/negotiator-sample.md) on m
 | `/mp-price` | **Price checker.** What that exact thing sold for recently (eBay sold listings, plus Mercari) and what it's listed for near you on Marketplace, read in your Chrome. Gives a list price and a private lowest price. |
 | `/mp-photos` | **Photo studio.** Professional product photos from your own photos with Higgsfield: clean background, better light, square crop. The item stays exactly as it is, scratches and all, and your real photos stay in the listing. |
 | `/mp-available` | **"Is this still available?"** Answers every one with your price, your pickup times and where. |
-| `/negotiator` | **The negotiator.** Sets up Claude Duet to answer your buyers, counter lowball offers, hold out for your price and set up the pickup with whoever offers the most. Shows you every reply first and never goes below your lowest price. No Duet? It does the same job right here. |
+| `/negotiator` | **The negotiator.** Sets up Claude Duet to answer your buyers, counter lowball offers, hold out for your price and set up the pickup with whoever offers the most. It's told to show you every reply first and never go below your lowest price. No Duet? It does the same job right here. |
 | `/mp-scan` | **House scanner.** Photos of a room, closet or garage, and what's worth selling and for how much. |
 | `/mp-pickup` | **Pickup scheduler.** A time and a public spot with the buyer, in your calendar. |
 | `/mp-timing` | **Best time to post.** When to post so more buyers see it, with calendar reminders. |
@@ -241,8 +241,9 @@ stops before the last button.
 
 **The negotiator sends real messages, after you say yes.** It replies to buyers who messaged you
 first, inside your rules, one message at a time. Sending lots of messages fast can get an account
-limited, so it doesn't. Use it on your own account, for your own stuff. Duet follows the rules in
-your message, but it's an AI and can make mistakes, so read each reply before you approve it.
+limited, so it doesn't. Use it on your own account, for your own stuff. Your message
+tells Duet to follow your rules and check with you first, but it's an AI and can make mistakes. Read
+each reply before you approve it, and watch the first round.
 
 **Sold means sold.** The price checker counts real sales, not asking prices, and says how many it
 found. Prices near you are shown as asking prices. If it can't find enough sales, it says so.
