@@ -10,6 +10,10 @@ argument-hint: "[nothing for the whole inbox, or one item]"
 seller's inbox. The buyer who gets a fast, useful answer (yes, the price, when they can come)
 is the one who shows up. This skill answers all of them in one pass, and nothing else.
 
+Using Claude Duet for the negotiating (`status` says **Negotiate in: Duet**)? Its message already
+covers these, so don't answer here too: tell the seller to ask Duet to "check my Marketplace
+messages again". This skill is for doing it here.
+
 It runs on the negotiator's tool and rules (`~/.claude/marketplace/`), so the price, the pickup
 spot and the free times are always the seller's own:
 

@@ -1,7 +1,7 @@
 ---
 name: negotiator
-description: "The negotiator. Reads every buyer's message in the seller's Facebook Marketplace inbox through Claude in Chrome and handles them: answers \"is this still available?\", counters lowball offers, holds out for the seller's price, picks whoever offers the most and sets up the pickup (and puts it in the calendar). It never goes below the lowest price the seller set once, and it asks first about anything outside their rules (trades, shipping, other items). Use for /negotiator, \"go through my Marketplace messages\", \"negotiate with every buyer\", \"get me the highest price\", \"answer my buyers\", \"deal with the lowballers\", \"set up a pickup with whoever offers the most\", or pasted buyer messages."
-argument-hint: "[nothing for the whole inbox, or one buyer or item]"
+description: "The negotiator. Sets up Claude Duet to handle every buyer in the seller's Facebook Marketplace inbox: a few easy questions, then one finished message to paste into Duet with their prices, pickup spot and every negotiating rule already in it. No Duet? It does the same job here through Claude in Chrome. Either way it answers \"is this still available?\", counters lowball offers, holds out for the seller's price, sets up the pickup with whoever offers the most, never goes below the lowest price, and shows the seller every reply before it's sent. Use for /negotiator, \"set me up\", \"set up Duet\", \"make my Duet message\", \"go through my Marketplace messages\", \"negotiate with every buyer\", \"get me the highest price\", \"answer my buyers\", \"deal with the lowballers\", \"set up a pickup with whoever offers the most\", or pasted buyer messages."
+argument-hint: "[setup, or nothing for the whole inbox, or one buyer or item]"
 ---
 
 # /negotiator
@@ -9,7 +9,22 @@ argument-hint: "[nothing for the whole inbox, or one buyer or item]"
 Selling on Marketplace means fifty "is this still available?", a dozen lowballers and three people
 who want to come "sometime". The negotiator answers all of them for the seller, inside rules the
 seller sets once: the lowest price for each item, where buyers meet, and when they're free. It
-haggles like a patient person would, takes the best offer, books the pickup and logs it.
+haggles like a patient person would, takes the best offer and books the pickup.
+
+## Claude Duet does the negotiating
+
+Duet is the first choice. Run `market.py status` and look at **Negotiate in**:
+
+- **Duet, or not set:** read [setup.md](setup.md) next to this file and follow it. It asks only for
+  what's missing, one question at a time, then makes the one message the seller pastes into Duet.
+  Already set up and they just want the message: run `market.py duet --copy` and hand it over.
+- **here** (no Duet, a plan it isn't on yet, or they said "do it here"): follow the steps below.
+  They're the full negotiator, in this chat, through Claude in Chrome.
+
+"Do it here" or "use Duet" switches it any time: save it with `market.py rule "Negotiate in" "here"`.
+Never run both on the same inbox: a buyer could get two answers.
+
+## Doing it here
 
 The tool does the math and the safety check, so a reply can't go out under the lowest price or
 with something it shouldn't have in it:
@@ -30,7 +45,7 @@ nothing to install. Everything it keeps is in `~/.claude/marketplace/`. Always p
 
 ## 1. Setup, once
 
-Run `status`. It says what's missing. Ask for all of it in **one** message, then save each answer:
+Run `status`. It says what's missing. Ask for each thing one at a time, and save each answer:
 
 - **The lowest price for each item** (private: it never goes in a listing or a message). Items
   live in `~/.claude/marketplace/items.md`, written by /mp-list and /mp-price. If it's empty,
@@ -51,14 +66,13 @@ Run `status`. It says what's missing. Ask for all of it in **one** message, then
 python3 -I "${CLAUDE_SKILL_DIR}/market.py" rule "Pickup spot" "the Target parking lot on Main St"
 python3 -I "${CLAUDE_SKILL_DIR}/market.py" rule "Free for pickups" "weekdays 6-9pm, Sat 9am-1pm"
 python3 -I "${CLAUDE_SKILL_DIR}/market.py" rule "Payment" "cash or Zelle"
-python3 -I "${CLAUDE_SKILL_DIR}/market.py" rule "Autopilot" "on"
 ```
 
-**Autopilot** decides whether replies go out on their own. Ask once, in the same message: "Want
-me to answer buyers on my own inside these rules, or show you each batch first?" If the seller
-already asked you to negotiate for them ("negotiate with every buyer", "handle it"), that's a yes:
-turn it on and say so in one line ("Autopilot is on. Say 'autopilot off' any time"). With it off,
-every pass shows the replies and sends nothing until they say yes.
+**Autopilot** decides whether replies go out on their own. It starts **off**: every pass shows the
+replies and sends nothing until the seller says yes. "Negotiate with every buyer" doesn't turn it
+on. Turn it on only when they say so plainly ("autopilot on", "send them yourself", "don't ask me
+each time"), and say it back in one line ("Autopilot is on. Say 'autopilot off' any time"). After
+the first batch they approve, you can mention once that it exists.
 
 ## 2. Read the inbox
 

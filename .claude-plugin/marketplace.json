@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "marketplace-agent",
-      "description": "13 Claude skills for selling on Facebook Marketplace: listings from your photos, prices from real sold listings, product photos with Higgsfield, answers to every \"is this still available?\", a house scanner, and the negotiator, which counters lowball offers, holds out for your price and sets up the pickup. Plus pickups, timing, price drops, cross-posting, bundles, flips and sales.",
+      "description": "13 Claude skills for selling on Facebook Marketplace: listings from your photos, prices from real sold listings, product photos with Higgsfield, answers to every \"is this still available?\", a house scanner, and the negotiator, which sets up Claude Duet to counter lowball offers, hold out for your price and set up the pickup. Plus pickups, timing, price drops, cross-posting, bundles, flips and sales.",
       "source": "./",
       "category": "productivity",
       "homepage": "https://github.com/maverickmaltin/marketplace-skill"

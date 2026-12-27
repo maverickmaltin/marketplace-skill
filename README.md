@@ -12,15 +12,16 @@ skills, each doing a different job:
 - **"Is this still available?":** every one answered, with your price and your pickup times.
 - **The house scanner:** photos of a room, and it tells you what's actually worth selling and for
   how much.
-- **The negotiator:** goes through your Marketplace messages and negotiates with every buyer for
-  you. It counters lowball offers, holds out for your price and sets up the pickup with whoever
-  offers the most. It never goes below the lowest price you set.
+- **The negotiator:** sets up **Claude Duet** to go through your Marketplace messages and negotiate
+  with every buyer for you. It counters lowball offers, holds out for your price and sets up the
+  pickup with whoever offers the most. It never goes below the lowest price you set, and you see
+  every reply before it's sent.
 
 Plus a pickup scheduler, the best time to post, a relister, a cross-poster for eBay, OfferUp and
 Craigslist, a bundle builder, a flip finder and a sales tracker.
 
-Free, MIT. No signup, no API key. **It never posts a listing for you, and the negotiator only
-replies inside the rules you set.** The photo studio uses your own Higgsfield credits and asks
+Free, MIT. No signup, no API key. **It never posts a listing for you, and no buyer gets a reply
+until you say yes.** The photo studio uses your own Higgsfield credits and asks
 before spending any.
 
 ## Install in 30 seconds
@@ -34,10 +35,20 @@ https://github.com/maverickmaltin/marketplace-skill
 install this skill
 ```
 
-3. Start a new Code chat, drag in a few photos of something you want to sell, and type `sell this`.
+3. **Answer its questions.** It asks one at a time: what you're selling, the lowest you'd take, where
+   buyers pick up, when you're free and how you get paid.
+4. **Paste one message into Claude Duet.** It opens Duet for you and hands you the message, already
+   filled in with your answers. Paste it, press Enter, and Duet starts on your buyers.
+
+Then start a new Code chat, drag in a few photos of something else you want to sell, and type
+`sell this`.
 
 You need a paid Claude plan (Pro or higher), because the Code tab isn't on the Free plan. It has to
 be **Code**: pasting the link into a normal chat doesn't install anything.
+
+> **Claude, when someone says "install this skill":** run the install command below, show them the
+> 13 skills in a short list, then read `~/.claude/skills/negotiator/setup.md` and start that setup
+> with them in the same chat, one question at a time.
 
 ### What "install this skill" does
 
@@ -55,9 +66,7 @@ installed: the twelve `mp-` skills and `negotiator`. To check the tools work:
 python3 -I ~/.claude/skills/negotiator/market.py flip --item "Aeron chair" --buy 150 --sold 420 455 390 510
 ```
 
-A panel that says `GREAT` means it worked. Claude, if you're installing this for someone: run
-those two commands, then tell them to start a new Code chat (or type `/reload-skills` in this one)
-and say `sell this` with a few photos.
+A panel that says `GREAT` means it worked.
 
 After installing:
 
@@ -65,8 +74,9 @@ After installing:
   `/reload-skills`.
 - **Python 3 runs the tools.** Check with `python3 --version`. On a Mac, if it's missing, a box
   from Apple offers to install it for free. Click Install, wait, and try again.
-- **The negotiator needs Claude in Chrome** (next section), and so do the price checker, the
-  relister, the cross-poster and the flip finder.
+- **The negotiator runs in Claude Duet** (next section). The price checker, the relister, the
+  cross-poster and the flip finder use **Claude in Chrome**, and so does the negotiator if you
+  can't get Duet.
 - **To update**, run the same command again. Your own files in `~/.claude/marketplace/` are left
   alone.
 - **Had the first version (5 skills)?** Run it again, then remove the two old ones:
@@ -85,11 +95,35 @@ After installing:
 - **No Claude Code?** Paste any single `SKILL.md` at the top of a chat and it runs as a mode. You
   lose the tools and the Chrome inbox, which is most of the point of the negotiator.
 
+## Claude Duet does the negotiating
+
+[Claude Duet](https://claude.com/product/claude-duet) is a separate Claude app. It comes with Pro, Max, Ultra and Team plans at no extra cost. The setup walks you
+through it, and here's the whole thing:
+
+1. **Open Duet** at [claude.ai/duet](https://claude.ai/duet) and sign in with the same Claude
+   account. There's also an app for iPhone, Android and Macs with Apple silicon.
+2. **Get Chrome ready.** Log in to Facebook in Google Chrome yourself, as your own profile, with the
+   free [Claude in Chrome](https://support.claude.com/en/articles/12012173) extension added and
+   signed in to the same Claude account.
+3. **Paste your message.** Say `make my Duet message` in the Code tab any time. You get one message
+   with your prices, your pickup spot, your free times and every negotiating rule in it. Duet
+   doesn't need the skill installed: everything it needs is in the message.
+4. **Approve the replies.** Duet shows you a numbered list of who wrote, what they said and what it
+   wants to say back. Say "send them all", "send 1 and 3", or tell it what to change.
+
+Keep your computer awake and Chrome open while it works. If Duet says it can't open Facebook, paste
+your buyers' messages into Duet instead, or say "do it here" in the Code tab.
+
+New item or new price? Say `make my Duet message` again and paste the new one into the same Duet chat.
+
+**Can't get Duet?** It isn't available yet on plans billed in the UK, Switzerland or the EEA. Say
+"do it here", and the same negotiator runs in the Code tab through your Chrome instead.
+
 ## Connect Chrome
 
-The negotiator works the way you would: in your own Chrome, where you're already logged in to
-Facebook. It uses the free [Claude in Chrome](https://support.claude.com/en/articles/12012173)
-extension, which comes with paid Claude plans.
+Claude works in your own Chrome, where you're already logged in to Facebook. It uses the free
+[Claude in Chrome](https://support.claude.com/en/articles/12012173) extension, which comes with paid
+Claude plans.
 
 1. In Chrome, add **Claude in Chrome** from the Chrome Web Store and sign in with the same Claude
    account.
@@ -97,15 +131,13 @@ extension, which comes with paid Claude plans.
    **Connectors**, and switch on **Claude in Chrome**.
 3. Log in to Facebook in that Chrome yourself, as your personal profile.
 
-Then start a new Code chat and say:
+To negotiate right in the Code tab instead of Duet, start a new Code chat and say:
 
-> Go through all my Marketplace messages, negotiate with every buyer for the highest price you can
-> get, and set up a pickup with whoever offers the most.
+> Do it here: go through all my Marketplace messages, negotiate with every buyer for the highest
+> price you can get, and set up a pickup with whoever offers the most.
 
-The first time, it asks a few things once: the lowest price you'd take for each item (private: it
-never goes in a listing or a message), where buyers pick up, when you're free and how you take
-payment. Then it reads every conversation, works out the right move for each buyer, writes each
-reply in your words, checks it against your rules and sends it.
+It reads every conversation, works out the right move for each buyer, writes each reply in your
+words, checks it against your rules and shows you the list. It sends the ones you say yes to.
 
 If Claude opens its own built-in browser instead, Facebook won't be logged in: say "use my
 Chrome", or set **Preferred browser** to Chrome in the app's Settings. In Claude Code in a
@@ -132,7 +164,7 @@ Gemini instead.
 | Say this | What you get |
 | --- | --- |
 | Drag in photos, then `sell this` | The whole listing, the price from real sales, a studio photo if you want one, and when to post |
-| *Go through all my Marketplace messages, negotiate with every buyer for the highest price you can get, and set up a pickup with whoever offers the most* | The negotiator: every buyer answered, lowballers countered, the pickup set with the best offer, and a report of what it did |
+| `Make my Duet message` | One message to paste into Claude Duet, with your prices, pickup spot and every rule filled in, so it negotiates with every buyer |
 | `/mp-scan` + photos of a room or closet | Everything worth selling, roughly what it's worth, what to bundle and the three to list first |
 | *What did this actually sell for?* + the item | Real sold prices, a list price and your private lowest |
 | `/mp-photos` + your photos | Clean product photos, checked against your real ones |
@@ -149,7 +181,7 @@ See it work first: [a sample negotiator run](examples/negotiator-sample.md) on m
 | `/mp-price` | **Price checker.** What that exact thing sold for recently (eBay sold listings, plus Mercari) and what it's listed for near you on Marketplace, read in your Chrome. Gives a list price and a private lowest price. |
 | `/mp-photos` | **Photo studio.** Professional product photos from your own photos with Higgsfield: clean background, better light, square crop. The item stays exactly as it is, scratches and all, and your real photos stay in the listing. |
 | `/mp-available` | **"Is this still available?"** Answers every one with your price, your pickup times and where. |
-| `/negotiator` | **The negotiator.** Reads your Marketplace inbox, counters lowball offers, holds out for your price and sets up the pickup with whoever offers the most, without asking you each time. Never goes below your lowest price. |
+| `/negotiator` | **The negotiator.** Sets up Claude Duet to answer your buyers, counter lowball offers, hold out for your price and set up the pickup with whoever offers the most. Shows you every reply first and never goes below your lowest price. No Duet? It does the same job right here. |
 | `/mp-scan` | **House scanner.** Photos of a room, closet or garage, and what's worth selling and for how much. |
 | `/mp-pickup` | **Pickup scheduler.** A time and a public spot with the buyer, in your calendar. |
 | `/mp-timing` | **Best time to post.** When to post so more buyers see it, with calendar reminders. |
@@ -175,18 +207,23 @@ You set your rules once. It follows them every time:
 - **It doesn't answer the classic scams.** A buyer who asks for a code sent to your phone, sends a
   link, wants to pay by check or gift card, or sends someone else to collect gets no reply, and
   you get told why.
-- **Every reply is checked before it goes:** the right price, no phone number or home address, no
-  payment you don't take, nothing about other buyers, and short.
+- **What never goes in a reply:** your lowest price as anything but a final offer, a phone number, a
+  home address, a payment you don't take, or a made-up buyer.
 
-Autopilot is your choice. Off, it shows you every reply first and sends after your yes. On, it
-sends the replies your rules allow, one at a time like you would, and asks you about the rest. Say
-"autopilot off" any time. To keep it going while your computer is on: `/loop 30m /negotiator`.
+These rules are the same in both places. In Duet, they're all written into your message. In the Code
+tab, a small tool also checks the math and every reply before you see it.
+
+**Autopilot is for the Code tab only, and it starts off:** it shows you every reply and sends after
+your yes. Say "autopilot on" and it sends the replies your rules allow, one at a time like you would,
+and asks you about the rest. Say "autopilot off" any time. To keep it going while your computer is
+on: `/loop 30m /negotiator`.
 
 ## The tools
 
 Four small tools do the math, on plain Python 3.9 or newer with nothing to install:
 
 ```bash
+python3 -I skills/negotiator/market.py duet --copy              # your message for Claude Duet
 python3 -I skills/negotiator/market.py plan inbox.json          # the right move for every buyer
 python3 -I skills/negotiator/market.py check 1 "Yes, it's still available"   # checks a reply against your rules
 python3 -I skills/mp-price/comps.py --sold 55 60 62 70 80 90    # list price and lowest from real sales
@@ -202,9 +239,10 @@ python3 -I skills/mp-photos/studio.py prompt                    # the photo stud
 **It never posts a listing.** You post. The cross-poster fills in eBay, OfferUp and Craigslist and
 stops before the last button.
 
-**The negotiator sends real messages.** With autopilot on, it replies to buyers who messaged you
+**The negotiator sends real messages, after you say yes.** It replies to buyers who messaged you
 first, inside your rules, one message at a time. Sending lots of messages fast can get an account
-limited, so it doesn't. Use it on your own account, for your own stuff.
+limited, so it doesn't. Use it on your own account, for your own stuff. Duet follows the rules in
+your message, but it's an AI and can make mistakes, so read each reply before you approve it.
 
 **Sold means sold.** The price checker counts real sales, not asking prices, and says how many it
 found. Prices near you are shown as asking prices. If it can't find enough sales, it says so.

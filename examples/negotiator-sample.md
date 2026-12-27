@@ -1,5 +1,8 @@
 # Sample run: /negotiator
 
+This is the negotiator running right in Claude's Code tab ("do it here"). With Claude Duet, the same
+rules go into one message you paste: see `make my Duet message` in the README.
+
 A run of the negotiator's tool on December 17, 2026 at 4:10 pm, with a made-up seller and 12
 made-up buyers. None of these are real people or real messages, and nothing was sent anywhere:
 autopilot was off, which is practice mode. Apart from the replies Claude wrote, every block below

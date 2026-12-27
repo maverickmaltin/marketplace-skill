@@ -89,7 +89,9 @@ python3 -I "${CLAUDE_SKILL_DIR}/../negotiator/market.py" item "Beats Studio3 Wir
 ```
 
 When they've posted it: `market.py item "Beats Studio3 Wireless" --status listed` (that records
-today as the listed date, which /mp-relist and /mp-timing use).
+today as the listed date, which /mp-relist and /mp-timing use). Then offer the negotiator in one
+line: "Want your message for Claude Duet, so it answers the buyers?" On a yes, follow
+`${CLAUDE_SKILL_DIR}/../negotiator/setup.md`: it skips whatever is already saved.
 
 ## What to hand back
 
